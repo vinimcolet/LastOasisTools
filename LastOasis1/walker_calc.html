@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Last Oasis — Walker Parts Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#080a0d; --bg2:#0f1216; --bg3:#14181e; --bg4:#1a1f28;
+  --bdr:#22262f; --bdr2:#353a47;
+  --gold:#c9a84c; --gold2:#e8c96a;
+  --dim:#6a7080; --text:#ccc8bc;
+  --red:#d05050; --green:#4cba58; --blue:#5b9fd4;
+  --mono:'Share Tech Mono',monospace; --sans:'Rajdhani',sans-serif;
+  --soft-c:#d04848; --medium-c:#5b9fd4; --hard-c:#4cba58;
+  --solid-c:#c9a84c; --reinf-c:#9966cc; --none-c:#888888;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100%;padding-bottom:50px}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.06) 2px,rgba(0,0,0,.06) 4px)}
+header{display:flex;align-items:center;gap:12px;padding:14px 24px;
+  background:linear-gradient(180deg,#12141a,var(--bg));border-bottom:1px solid var(--bdr)}
+.hicon{width:36px;height:36px;background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.5);
+  display:grid;place-items:center;font-size:18px;
+  clip-path:polygon(15% 0%,85% 0%,100% 15%,100% 85%,85% 100%,15% 100%,0% 85%,0% 15%)}
+header h1{font-family:var(--mono);font-size:.95rem;color:var(--gold);letter-spacing:3px}
+header p{font-size:.7rem;color:var(--dim);letter-spacing:1px}
+.wrap{max-width:1020px;margin:24px auto;padding:0 16px;display:flex;flex-direction:column;gap:18px}
+.panel{background:var(--bg2);border:1px solid var(--bdr);position:relative;overflow:hidden}
+.panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.ptitle{font-family:var(--mono);font-size:.63rem;letter-spacing:3px;color:var(--gold);
+  padding:11px 18px 9px;border-bottom:1px solid var(--bdr);text-transform:uppercase}
+.pbody{padding:16px 18px}
+.cfg-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+@media(max-width:680px){.cfg-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:440px){.cfg-grid{grid-template-columns:1fr}}
+.field label{display:block;font-family:var(--mono);font-size:.58rem;letter-spacing:2px;
+  color:var(--dim);margin-bottom:5px;text-transform:uppercase}
+.field select,.field input[type=number]{width:100%;background:var(--bg3);border:1px solid var(--bdr);
+  color:var(--text);font-family:var(--sans);font-size:.92rem;font-weight:600;
+  padding:9px 12px;outline:none;appearance:none;transition:border-color .2s}
+.field select:focus,.field input:focus{border-color:var(--gold)}
+.field select:disabled{opacity:.4;cursor:not-allowed}
+.sel-wrap{position:relative}
+.sel-wrap::after{content:'▾';position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  color:var(--gold);pointer-events:none}
+.acc-row{display:flex;align-items:center;gap:10px}
+.acc-row input[type=range]{flex:1;accent-color:var(--gold);height:4px;cursor:pointer}
+.acc-val{font-family:var(--mono);font-size:.88rem;color:var(--gold2);min-width:42px;text-align:right}
+#part-info{display:none;background:var(--bg4);border:1px solid var(--bdr);
+  padding:10px 14px;margin-top:14px;gap:16px;flex-wrap:wrap;align-items:center}
+#part-info.show{display:flex}
+.pi-item{font-family:var(--mono);font-size:.68rem;letter-spacing:1px;color:var(--dim)}
+.pi-item b{color:var(--text)}
+.armor-tag{font-family:var(--mono);font-size:.62rem;padding:3px 9px;border:1px solid;letter-spacing:1px}
+.count-row{display:flex;align-items:center;gap:8px;margin-top:10px;
+  background:var(--bg4);border:1px solid var(--bdr);padding:10px 14px;flex-wrap:wrap}
+.count-row label{font-family:var(--mono);font-size:.6rem;letter-spacing:2px;color:var(--dim);white-space:nowrap}
+.count-row input[type=number]{width:56px;background:var(--bg3);border:1px solid var(--bdr);
+  color:var(--gold2);font-family:var(--mono);font-size:.9rem;padding:5px 8px;outline:none;text-align:center}
+.count-row input:focus{border-color:var(--gold)}
+.count-note{font-family:var(--mono);font-size:.58rem;color:var(--dim);margin-left:4px}
+.ammo-search{width:100%;background:var(--bg3);border:1px solid var(--bdr);
+  color:var(--text);font-family:var(--sans);font-size:.88rem;
+  padding:8px 12px;outline:none;margin-bottom:12px;transition:border-color .2s}
+.ammo-search:focus{border-color:var(--gold)}
+.sel-actions{display:flex;gap:8px;margin-bottom:10px}
+.sel-btn{font-family:var(--mono);font-size:.58rem;letter-spacing:1px;padding:5px 12px;
+  border:1px solid var(--bdr);background:none;color:var(--dim);cursor:pointer;transition:all .15s}
+.sel-btn:hover{color:var(--text);border-color:var(--bdr2)}
+.ammo-cats{display:flex;flex-direction:column;gap:12px}
+.acat-title{font-family:var(--mono);font-size:.56rem;letter-spacing:3px;color:var(--dim);
+  text-transform:uppercase;margin-bottom:7px}
+.ammo-chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:flex;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--bdr);
+  padding:6px 11px;cursor:pointer;font-family:var(--sans);font-size:.82rem;font-weight:600;
+  color:var(--dim);transition:all .15s;user-select:none}
+.chip:hover{border-color:var(--bdr2);color:var(--text)}
+.chip.selected{background:rgba(201,168,76,.12);border-color:var(--gold);color:var(--gold2)}
+.chip .ck{width:11px;height:11px;border:1px solid var(--bdr2);border-radius:2px;
+  display:grid;place-items:center;font-size:.55rem;transition:all .15s;flex-shrink:0}
+.chip.selected .ck{background:var(--gold);border-color:var(--gold);color:#000}
+.chip .dmg-hint{font-family:var(--mono);font-size:.58rem;opacity:.8}
+.calc-btn{width:100%;background:linear-gradient(135deg,rgba(201,168,76,.18),rgba(201,168,76,.07));
+  border:1px solid var(--gold);color:var(--gold2);font-family:var(--mono);font-size:.78rem;
+  letter-spacing:4px;padding:13px;cursor:pointer;transition:all .25s}
+.calc-btn:hover{background:linear-gradient(135deg,rgba(201,168,76,.3),rgba(201,168,76,.12));
+  box-shadow:0 0 18px rgba(201,168,76,.15)}
+.calc-btn:active{transform:scale(.99)}
+#results{display:none}
+.res-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.res-title-big{font-family:var(--mono);font-size:.95rem;color:var(--gold2);letter-spacing:2px}
+.res-sub{font-size:.78rem;color:var(--dim);font-family:var(--mono);margin-top:3px}
+.res-table-wrap{overflow-x:auto}
+table.res{width:100%;border-collapse:collapse;font-size:.88rem}
+table.res th{font-family:var(--mono);font-size:.56rem;letter-spacing:2px;color:var(--dim);
+  text-transform:uppercase;padding:8px 10px;border-bottom:1px solid var(--bdr);text-align:left;white-space:nowrap}
+table.res th.r{text-align:right}
+table.res td{padding:9px 10px;border-bottom:1px solid var(--bdr);vertical-align:middle}
+table.res tr:last-child td{border-bottom:none}
+table.res tr:hover td{background:rgba(255,255,255,.02)}
+.ammo-cell{font-weight:700;color:var(--text);white-space:nowrap}
+.ammo-type{font-family:var(--mono);font-size:.56rem;color:var(--dim);margin-top:2px}
+.dmg-cell{font-family:var(--mono);color:var(--gold);text-align:right;white-space:nowrap}
+.hits-cell{font-family:var(--mono);color:var(--blue);text-align:right}
+.need-cell{font-family:var(--mono);font-size:1rem;font-weight:700;text-align:right}
+.need-cell.best{color:var(--green)} .need-cell.mid{color:var(--gold)} .need-cell.worst{color:var(--red)}
+.bar-cell{min-width:80px;padding-right:14px}
+.bar-bg{background:var(--bg4);height:5px;border-radius:1px;overflow:hidden}
+.bar-fill{height:100%;border-radius:1px;transition:width .4s ease}
+.zero-row td{opacity:.35}
+.no-dmg-note{font-family:var(--mono);font-size:.6rem;color:var(--red)}
+.empty{text-align:center;padding:36px;color:var(--dim)}
+.empty .ei{font-size:2.5rem;margin-bottom:10px;opacity:.3}
+.empty p{font-family:var(--mono);font-size:.68rem;letter-spacing:2px}
+.tip-note{margin-top:12px;font-family:var(--mono);font-size:.6rem;color:var(--dim);
+  letter-spacing:1px;padding:10px 14px;border:1px solid var(--bdr);background:rgba(201,168,76,.03);line-height:1.8}
+.tip-note b{color:var(--gold)}
+</style>
+</head>
+<body>
+<header>
+  <div class="hicon">🦾</div>
+  <div>
+    <h1>Walker Parts Calculator</h1>
+    <p>LAST OASIS · SEASON 6 · QUANTO LEVA PARA DESTRUIR?</p>
+  </div>
+</header>
+<div class="wrap">
+  <div class="panel">
+    <div class="ptitle">// 1. Selecione o Walker e a Peça</div>
+    <div class="pbody">
+      <div class="cfg-grid">
+        <div class="field">
+          <label>Walker</label>
+          <div class="sel-wrap">
+            <select id="sel-walker" onchange="onWalkerChange()">
+              <option value="">— Selecione —</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Peça</label>
+          <div class="sel-wrap">
+            <select id="sel-part" onchange="onPartChange()" disabled>
+              <option value="">— Peça —</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Acurácia (<span id="acc-pct">100%</span>)</label>
+          <div class="acc-row">
+            <input type="range" id="acc-slider" min="5" max="100" step="5" value="100" oninput="onAccChange(this.value)">
+            <span class="acc-val" id="acc-val">1.00×</span>
+          </div>
+        </div>
+      </div>
+      <div id="part-info">
+        <div class="pi-item">HP: <b id="pi-hp">—</b></div>
+        <div class="pi-item">Armadura: <b id="pi-armor-tag"></b></div>
+        <div class="pi-item">Qtd no walker: <b id="pi-count-disp">1×</b></div>
+      </div>
+      <div class="count-row" id="count-row" style="display:none">
+        <label>QTD DESSAS PEÇAS NO WALKER:</label>
+        <input type="number" id="part-count" value="1" min="1" max="20" oninput="document.getElementById('pi-count-disp').textContent=this.value+'×'">
+        <span class="count-note">(multiplica o total de munição)</span>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="ptitle">// 2. Escolha as Munições (múltipla seleção)</div>
+    <div class="pbody">
+      <div class="sel-actions">
+        <button class="sel-btn" onclick="selectAll()">SELECIONAR TODAS</button>
+        <button class="sel-btn" onclick="clearAll()">LIMPAR</button>
+      </div>
+      <input class="ammo-search" type="text" placeholder="Filtrar munição..." oninput="buildChips(this.value)">
+      <div class="ammo-cats" id="ammo-cats"></div>
+    </div>
+  </div>
+  <button class="calc-btn" onclick="calculate()">▶ CALCULAR MUNIÇÃO NECESSÁRIA</button>
+  <div class="panel" id="results">
+    <div class="ptitle">// Resultado</div>
+    <div class="pbody" id="results-body">
+      <div class="empty"><div class="ei">⚔</div><p>Configure e calcule</p></div>
+    </div>
+  </div>
+</div>
+<script>
+const AC = {Soft:"#d04848",Medium:"#5b9fd4",Hard:"#4cba58",Solid:"#c9a84c",Reinforced:"#9966cc",None:"#888888"};
+
+/* ═══════════════════════════════════════════
+   WALKER DATABASE — dados diretos do jogo
+═══════════════════════════════════════════ */
+const WALKERS = [
+  // ── Nível 1 ───────────────────────────────────────────────────────────
+  { name:"Spider Walker",   nivel:1,  hp:1500,   armor:"Hard", parts:[
+    {name:"Spider Walker Legs",         hp:900,   armor:"Soft"},
+    {name:"Spider Walker Legs Armored", hp:1350,  armor:"Medium"},
+  ]},
+  { name:"Nomad Walker",    nivel:1,  hp:1500,   armor:"Hard", parts:[] },
+  { name:"Firefly Walker",  nivel:1,  hp:9750,   armor:"Hard", parts:[
+    {name:"Firefly Walker Legs",  hp:500,  armor:"Soft"},
+    {name:"Firefly Walker Wings", hp:1500, armor:"Soft"},
+  ]},
+  { name:"Dinghy Walker",   nivel:1,  hp:6000,   armor:"Hard", parts:[
+    {name:"Dinghy Walker Legs",        hp:1200, armor:"Medium"},
+    {name:"Dinghy Walker Wings",       hp:3000, armor:"Soft"},
+    {name:"Dinghy Walker Wings Small", hp:3300, armor:"Soft"},
+  ]},
+  // ── Nível 15 ──────────────────────────────────────────────────────────
+  { name:"Balang Walker",   nivel:15, hp:150000, armor:"Solid", parts:[
+    {name:"Balang Walker Legs",        hp:2500, armor:"Medium"},
+    {name:"Balang Walker Wings",       hp:1500, armor:"Soft"},
+    {name:"Balang Walker Wings Small", hp:1000, armor:"Soft"},
+  ]},
+  { name:"Mollusk Walker",  nivel:15, hp:26000,  armor:"Hard", parts:[
+    {name:"Mollusk Walker Legs",           hp:3000, armor:"Medium"},
+    {name:"Mollusk Walker Legs Armored",   hp:4500, armor:"Medium"},
+    {name:"Mollusk Walker Wings",          hp:6750, armor:"Soft"},
+    {name:"Mollusk Walker Wings Heavy",    hp:8000, armor:"Soft"},
+    {name:"Mollusk Walker Wings Skirmish", hp:7400, armor:"Soft"},
+    {name:"Mollusk Walker Wings Small",    hp:7000, armor:"Soft"},
+    {name:"Mollusk Walker Wings Medium",   hp:7400, armor:"Soft"},
+    {name:"Mollusk Walker Wings Raider",   hp:7800, armor:"Soft"},
+    {name:"Mollusk Walker Wings Rugged",   hp:8600, armor:"Soft"},
+  ]},
+  { name:"Proxy Walker",    nivel:15, hp:100000, armor:"Reinforced", parts:[
+    {name:"Proxy Walker Legs",         hp:20000, armor:"Medium"},
+    {name:"Proxy Walker Legs Armored", hp:30000, armor:"Medium"},
+    {name:"Proxy Walker Legs Heavy",   hp:36000, armor:"Medium"},
+  ]},
+  { name:"Stiletto Walker", nivel:15, hp:22000,  armor:"Hard", parts:[
+    {name:"Stiletto Walker Legs",           hp:2800, armor:"Medium"},
+    {name:"Stiletto Walker Legs Armored",   hp:4200, armor:"Medium"},
+    {name:"Stiletto Walker Wings",          hp:6000, armor:"Soft"},
+    {name:"Stiletto Walker Wings Heavy",    hp:7400, armor:"Soft"},
+    {name:"Stiletto Walker Wings Skirmish", hp:6500, armor:"Soft"},
+    {name:"Stiletto Walker Wings Small",    hp:6200, armor:"Soft"},
+    {name:"Stiletto Walker Wings Medium",   hp:6600, armor:"Soft"},
+    {name:"Stiletto Walker Wings Raider",   hp:7000, armor:"Soft"},
+    {name:"Stiletto Walker Wings Rugged",   hp:7800, armor:"Soft"},
+  ]},
+  { name:"Toboggan Walker", nivel:15, hp:27000,  armor:"Hard", parts:[
+    {name:"Toboggan Walker Legs",           hp:2750,  armor:"Medium"},
+    {name:"Toboggan Walker Legs Armored",   hp:4125,  armor:"Medium"},
+    {name:"Toboggan Walker Legs Heavy",     hp:6180,  armor:"Medium"},
+    {name:"Toboggan Walker Wings",          hp:7500,  armor:"Soft"},
+    {name:"Toboggan Walker Wings Heavy",    hp:9300,  armor:"Soft"},
+    {name:"Toboggan Walker Wings Skirmish", hp:8200,  armor:"Soft"},
+    {name:"Toboggan Walker Wings Small",    hp:7800,  armor:"Soft"},
+    {name:"Toboggan Walker Wings Medium",   hp:8400,  armor:"Soft"},
+    {name:"Toboggan Walker Wings Raider",   hp:8850,  armor:"Soft"},
+    {name:"Toboggan Walker Wings Rugged",   hp:10500, armor:"Soft"},
+    {name:"Toboggan Walker Wings Large",    hp:9500,  armor:"Soft"},
+  ]},
+  // ── Nível 30 ──────────────────────────────────────────────────────────
+  { name:"Buffalo Walker",  nivel:30, hp:40000,  armor:"Hard", parts:[
+    {name:"Buffalo Walker Legs",           hp:4800,  armor:"Medium"},
+    {name:"Buffalo Walker Legs Armored",   hp:7200,  armor:"Medium"},
+    {name:"Buffalo Walker Legs Heavy",     hp:10800, armor:"Medium"},
+    {name:"Buffalo Walker Wings",          hp:8600,  armor:"Soft"},
+    {name:"Buffalo Walker Wings Heavy",    hp:11500, armor:"Soft"},
+    {name:"Buffalo Walker Wings Skirmish", hp:9200,  armor:"Soft"},
+    {name:"Buffalo Walker Wings Small",    hp:8800,  armor:"Soft"},
+    {name:"Buffalo Walker Wings Medium",   hp:9600,  armor:"Soft"},
+    {name:"Buffalo Walker Wings Raider",   hp:10200, armor:"Soft"},
+    {name:"Buffalo Walker Wings Rugged",   hp:14000, armor:"Soft"},
+    {name:"Buffalo Walker Wings Large",    hp:12500, armor:"Soft"},
+  ]},
+  { name:"Cobra Walker",    nivel:30, hp:14950,  armor:"Hard", parts:[
+    {name:"Cobra Walker Legs", hp:1500, armor:"Medium"},
+  ]},
+  { name:"Falco Walker",    nivel:35, hp:38000,  armor:"Hard", parts:[
+    {name:"Falco Walker Legs",           hp:5000,  armor:"Medium"},
+    {name:"Falco Walker Legs Armored",   hp:7500,  armor:"Medium"},
+    {name:"Falco Walker Legs Heavy",     hp:11250, armor:"Medium"},
+    {name:"Falco Walker Wings",          hp:8850,  armor:"Soft"},
+    {name:"Falco Walker Wings Heavy",    hp:11300, armor:"Soft"},
+    {name:"Falco Walker Wings Skirmish", hp:9250,  armor:"Soft"},
+    {name:"Falco Walker Wings Small",    hp:8600,  armor:"Soft"},
+    {name:"Falco Walker Wings Medium",   hp:9000,  armor:"Soft"},
+    {name:"Falco Walker Wings Raider",   hp:10000, armor:"Soft"},
+    {name:"Falco Walker Wings Rugged",   hp:13500, armor:"Soft"},
+    {name:"Falco Walker Wings Large",    hp:15000, armor:"Soft"},
+  ]},
+  { name:"Hercul Walker",   nivel:30, hp:21000,  armor:"Hard", parts:[
+    {name:"Hercul Walker Legs",           hp:7000,  armor:"Medium"},
+    {name:"Hercul Walker Legs Armored",   hp:10500, armor:"Medium"},
+    {name:"Hercul Walker Legs Heavy",     hp:13300, armor:"Medium"},
+    {name:"Hercul Walker Wings",          hp:3000,  armor:"Soft"},
+    {name:"Hercul Walker Wings Heavy",    hp:4300,  armor:"Soft"},
+    {name:"Hercul Walker Wings Skirmish", hp:3300,  armor:"Soft"},
+    {name:"Hercul Walker Wings Small",    hp:1800,  armor:"Soft"},
+    {name:"Hercul Walker Wings Medium",   hp:2400,  armor:"Soft"},
+    {name:"Hercul Walker Wings Raider",   hp:3900,  armor:"Soft"},
+    {name:"Hercul Walker Wings Rugged",   hp:6100,  armor:"Soft"},
+    {name:"Hercul Walker Wings Large",    hp:1920,  armor:"Soft"},
+  ]},
+  { name:"Hornet Walker",   nivel:30, hp:35000,  armor:"Hard", parts:[
+    {name:"Hornet Walker Legs",           hp:4500,  armor:"Medium"},
+    {name:"Hornet Walker Legs Armored",   hp:6750,  armor:"Medium"},
+    {name:"Hornet Walker Legs Heavy",     hp:10125, armor:"Medium"},
+    {name:"Hornet Walker Wings",          hp:7200,  armor:"Soft"},
+    {name:"Hornet Walker Wings Heavy",    hp:9000,  armor:"Soft"},
+    {name:"Hornet Walker Wings Skirmish", hp:7500,  armor:"Soft"},
+    {name:"Hornet Walker Wings Small",    hp:7350,  armor:"Soft"},
+    {name:"Hornet Walker Wings Medium",   hp:8900,  armor:"Soft"},
+    {name:"Hornet Walker Wings Raider",   hp:7600,  armor:"Soft"},
+    {name:"Hornet Walker Wings Rugged",   hp:11500, armor:"Soft"},
+    {name:"Hornet Walker Wings Large",    hp:14000, armor:"Soft"},
+  ]},
+  { name:"Tusker Walker",   nivel:30, hp:55000,  armor:"Hard", parts:[
+    {name:"Tusker Walker Legs",           hp:5200,  armor:"Medium"},
+    {name:"Tusker Walker Legs Armored",   hp:7800,  armor:"Medium"},
+    {name:"Tusker Walker Legs Heavy",     hp:11700, armor:"Medium"},
+    {name:"Tusker Walker Wings",          hp:8000,  armor:"Soft"},
+    {name:"Tusker Walker Wings Heavy",    hp:10000, armor:"Soft"},
+    {name:"Tusker Walker Wings Skirmish", hp:8800,  armor:"Soft"},
+    {name:"Tusker Walker Wings Small",    hp:8250,  armor:"Soft"},
+    {name:"Tusker Walker Wings Medium",   hp:8200,  armor:"Soft"},
+    {name:"Tusker Walker Wings Raider",   hp:9000,  armor:"Soft"},
+    {name:"Tusker Walker Wings Rugged",   hp:12500, armor:"Soft"},
+    {name:"Tusker Walker Wings Large",    hp:14000, armor:"Soft"},
+  ]},
+  // ── Nível 45 ──────────────────────────────────────────────────────────
+  { name:"Camelop Walker",  nivel:45, hp:13000,  armor:"None", parts:[
+    {name:"Camelop Walker Legs", hp:7000, armor:"None"},
+  ]},
+  { name:"Silur Walker",    nivel:45, hp:400000, armor:"Solid", parts:[
+    {name:"Silur Walker Legs",         hp:4000, armor:"Medium"},
+    {name:"Silur Walker Legs Armored", hp:6000, armor:"Medium"},
+    {name:"Silur Walker Legs Heavy",   hp:9000, armor:"Medium"},
+  ]},
+  { name:"Battleship Walker", nivel:45, hp:80000, armor:"Hard", parts:[
+    {name:"Battleship Walker Legs",         hp:18000, armor:"Medium"},
+    {name:"Battleship Walker Legs Armored", hp:27000, armor:"Medium"},
+    {name:"Battleship Walker Legs Heavy",   hp:34200, armor:"Reinforced"},
+    {name:"Battleship Walker Wings",        hp:1350,  armor:"Soft"},
+    {name:"Battleship Walker Wings Small",  hp:2250,  armor:"Soft"},
+    {name:"Battleship Walker Wings Medium", hp:3375,  armor:"Soft"},
+    {name:"Battleship Walker Wings Large",  hp:3750,  armor:"Soft"},
+  ]},
+  { name:"Domus Walker",    nivel:45, hp:65000,  armor:"Hard", parts:[
+    {name:"Domus Walker Legs",           hp:8000,  armor:"Medium"},
+    {name:"Domus Walker Legs Armored",   hp:12000, armor:"Medium"},
+    {name:"Domus Walker Legs Heavy",     hp:18000, armor:"Medium"},
+    {name:"Domus Walker Wings",          hp:14000, armor:"Soft"},
+    {name:"Domus Walker Wings Heavy",    hp:17500, armor:"Soft"},
+    {name:"Domus Walker Wings Skirmish", hp:15400, armor:"Soft"},
+    {name:"Domus Walker Wings Small",    hp:14500, armor:"Soft"},
+    {name:"Domus Walker Wings Medium",   hp:14350, armor:"Soft"},
+    {name:"Domus Walker Wings Raider",   hp:15750, armor:"Soft"},
+    {name:"Domus Walker Wings Rugged",   hp:21875, armor:"Soft"},
+    {name:"Domus Walker Wings Large",    hp:24500, armor:"Soft"},
+  ]},
+  { name:"Panda Walker",    nivel:45, hp:65000,  armor:"Hard", parts:[
+    {name:"Panda Walker Legs",           hp:8200,  armor:"Medium"},
+    {name:"Panda Walker Legs Armored",   hp:12300, armor:"Medium"},
+    {name:"Panda Walker Legs Heavy",     hp:18450, armor:"Medium"},
+    {name:"Panda Walker Wings",          hp:12000, armor:"Soft"},
+    {name:"Panda Walker Wings Heavy",    hp:15000, armor:"Soft"},
+    {name:"Panda Walker Wings Skirmish", hp:12500, armor:"Soft"},
+    {name:"Panda Walker Wings Small",    hp:12250, armor:"Soft"},
+    {name:"Panda Walker Wings Medium",   hp:14800, armor:"Soft"},
+    {name:"Panda Walker Wings Raider",   hp:12600, armor:"Soft"},
+    {name:"Panda Walker Wings Rugged",   hp:19200, armor:"Soft"},
+    {name:"Panda Walker Wings Large",    hp:23500, armor:"Soft"},
+  ]},
+  { name:"Schmetterling Walker", nivel:45, hp:62000, armor:"Hard", parts:[
+    {name:"Schmetterling Walker Legs",           hp:10000, armor:"Medium"},
+    {name:"Schmetterling Walker Legs Armored",   hp:15000, armor:"Medium"},
+    {name:"Schmetterling Walker Legs Heavy",     hp:22500, armor:"Medium"},
+    {name:"Schmetterling Walker Wings",          hp:11500, armor:"Soft"},
+    {name:"Schmetterling Walker Wings Heavy",    hp:15300, armor:"Soft"},
+    {name:"Schmetterling Walker Wings Skirmish", hp:12300, armor:"Soft"},
+    {name:"Schmetterling Walker Wings Small",    hp:11800, armor:"Soft"},
+    {name:"Schmetterling Walker Wings Medium",   hp:13000, armor:"Soft"},
+    {name:"Schmetterling Walker Wings Raider",   hp:13600, armor:"Soft"},
+    {name:"Schmetterling Walker Wings Rugged",   hp:18700, armor:"Soft"},
+    {name:"Schmetterling Walker Wings Large",    hp:16700, armor:"Soft"},
+  ]},
+  // ── Nível 50 ──────────────────────────────────────────────────────────
+  { name:"Cobra Walker",    nivel:50, hp:14950,  armor:"Hard", parts:[
+    {name:"Cobra Walker Legs", hp:1500, armor:"Medium"},
+  ]},
+  // ── Nível 60 ──────────────────────────────────────────────────────────
+  { name:"Raptor Sky Walker", nivel:60, hp:14000, armor:"Hard", parts:[
+    {name:"Raptor Sky Walker Legs",  hp:5000, armor:"Medium"},
+    {name:"Raptor Sky Walker Wings", hp:1500, armor:"Soft"},
+  ]},
+  { name:"Titan Walker",    nivel:60, hp:80000,  armor:"Hard", parts:[
+    {name:"Titan Walker Legs",           hp:9500,  armor:"Medium"},
+    {name:"Titan Walker Legs Armored",   hp:14250, armor:"Medium"},
+    {name:"Titan Walker Legs Heavy",     hp:21375, armor:"Medium"},
+    {name:"Titan Walker Wings",          hp:18000, armor:"Soft"},
+    {name:"Titan Walker Wings Heavy",    hp:23000, armor:"Soft"},
+    {name:"Titan Walker Wings Skirmish", hp:18800, armor:"Soft"},
+    {name:"Titan Walker Wings Small",    hp:17500, armor:"Soft"},
+    {name:"Titan Walker Wings Medium",   hp:19300, armor:"Soft"},
+    {name:"Titan Walker Wings Raider",   hp:20500, armor:"Soft"},
+    {name:"Titan Walker Wings Rugged",   hp:27500, armor:"Soft"},
+    {name:"Titan Walker Wings Large",    hp:30500, armor:"Soft"},
+  ]},
+];
+
+/* ═══════════════════════════════════════════
+   AMMO DATABASE
+═══════════════════════════════════════════ */
+// Todos os valores confirmados direto do jogo (prints do usuário)
+const AMMO_CATS = {
+  "Ballista Bolts":[
+    {name:"Flint Bolt",             type:"T1 · Ballista",    dmg:{Soft:17,   Medium:85,   Hard:8.5,  Solid:0,   Reinforced:0,    None:85}},
+    {name:"Bone Bolt",              type:"T2 · Ballista",    dmg:{Soft:21,   Medium:105,  Hard:10.5, Solid:0,   Reinforced:0,    None:105}},
+    {name:"Chitin Shard Bolt",      type:"T3 · Ballista",    dmg:{Soft:23,   Medium:115,  Hard:11.5, Solid:0,   Reinforced:0,    None:115}},
+    {name:"Ceramic-Tipped Bolt",    type:"T3 · Ballista",    dmg:{Soft:26,   Medium:130,  Hard:13,   Solid:0,   Reinforced:0,    None:130}},
+    {name:"Iron-Tipped Bolt",       type:"T4 · Ballista",    dmg:{Soft:33,   Medium:165,  Hard:16.5, Solid:0,   Reinforced:0,    None:165}},
+    {name:"Nibiran-tipped Bolt",    type:"T5 · Ballista",    dmg:{Soft:42,   Medium:210,  Hard:21,   Solid:0,   Reinforced:0,    None:210}},
+    {name:"Fire Bolt",              type:"Fire DoT · Ballista", dmg:{Soft:2500, Medium:2500, Hard:2500, Solid:0, Reinforced:2500, None:2500}},
+    {name:"Hellfire Bolt",          type:"Fire DoT · Ballista", dmg:{Soft:3200, Medium:3200, Hard:3200, Solid:0, Reinforced:3200, None:3200}},
+    {name:"Hardened Hellfire Bolt", type:"Fire DoT · Ballista", dmg:{Soft:5000, Medium:5000, Hard:5000, Solid:0, Reinforced:5000, None:5000}},
+    {name:"Explosive Bolt",         type:"Explosivo · Ballista", dmg:{Soft:25,  Medium:25,  Hard:0,   Solid:0,  Reinforced:0,    None:25}},
+    {name:"Bombolt",                type:"Explosivo · Tower",   dmg:{Soft:500, Medium:425, Hard:150,  Solid:0,  Reinforced:0,    None:500}},
+  ],
+  "Harpoons":[
+    {name:"Flint Harpoon",          type:"T1 · Gancho",  dmg:{Soft:10, Medium:10, Hard:10, Solid:0, Reinforced:0, None:10}},
+    {name:"Bone Harpoon",           type:"T2 · Gancho",  dmg:{Soft:15, Medium:15, Hard:15, Solid:0, Reinforced:0, None:15}},
+    {name:"Ceramic-Tipped Harpoon", type:"T3 · Gancho",  dmg:{Soft:20, Medium:20, Hard:20, Solid:0, Reinforced:0, None:20}},
+    {name:"Iron-Tipped Harpoon",    type:"T4 · Gancho",  dmg:{Soft:25, Medium:25, Hard:25, Solid:0, Reinforced:0, None:25}},
+    {name:"Nibirian Harpoon",       type:"T5 · Gancho",  dmg:{Soft:25, Medium:25, Hard:25, Solid:0, Reinforced:0, None:25}},
+  ],
+  "Scattershot":[
+    {name:"Scattershot Ammo",        type:"T1 · Scattershot", dmg:{Soft:150,  Medium:18,   Hard:2.4, Solid:0, Reinforced:36,   None:150}},
+    {name:"Bone Scattershot Ammo",   type:"T2 · Scattershot", dmg:{Soft:187.5,Medium:22.5, Hard:3,   Solid:0, Reinforced:45,   None:187.5}},
+    {name:"Ceramic Scattershot Ammo",type:"T3 · Scattershot", dmg:{Soft:231.2,Medium:27.8, Hard:3.7, Solid:0, Reinforced:55.5, None:231.2}},
+    {name:"Hullbreaker Scattershot", type:"T4 · Scattershot", dmg:{Soft:300,  Medium:36,   Hard:4.8, Solid:0, Reinforced:72,   None:300}},
+  ],
+  "Darts":[
+    {name:"Bone Dart",     type:"T2 · Repeater",  dmg:{Soft:37.5, Medium:5,   Hard:0,  Solid:0, Reinforced:0,  None:37.5}},
+    {name:"Ceramic Dart",  type:"T3 · Repeater",  dmg:{Soft:46.5, Medium:6.2, Hard:0,  Solid:0, Reinforced:0,  None:46.5}},
+    {name:"Fire Dart",     type:"Fire DoT · Dart", dmg:{Soft:50,  Medium:50,  Hard:10, Solid:0, Reinforced:50, None:50}},
+    {name:"Iron Dart",     type:"T4 · Repeater",  dmg:{Soft:58.5, Medium:7.8, Hard:0,  Solid:0, Reinforced:0,  None:58.5}},
+    {name:"Nibirian Dart", type:"T5 · Repeater",  dmg:{Soft:73.5, Medium:9.8, Hard:0,  Solid:0, Reinforced:0,  None:73.5}},
+    {name:"Explosive Dart",type:"Explosivo · Dart",dmg:{Soft:10,  Medium:10,  Hard:0,  Solid:0, Reinforced:0,  None:10}},
+    {name:"Floating Mine", type:"AoE · Mina",     dmg:{Soft:150,  Medium:150, Hard:0,  Solid:0, Reinforced:0,  None:150}},
+  ],
+  "Roks / Boulders":[
+    {name:"Small Boulder",    type:"T1 · Slingshot",  dmg:{Soft:150,  Medium:150,  Hard:150,  Solid:0,    Reinforced:0,    None:150}},
+    {name:"Catapult Boulder", type:"T2 · Catapulta",  dmg:{Soft:200,  Medium:200,  Hard:200,  Solid:0,    Reinforced:0,    None:200}},
+    {name:"Charged Boulder",  type:"T3 · Catapulta",  dmg:{Soft:250,  Medium:250,  Hard:250,  Solid:500,  Reinforced:250,  None:250}},
+    {name:"Throwstone",       type:"Arremesso",       dmg:{Soft:20,   Medium:0,    Hard:0,    Solid:0,    Reinforced:0,    None:20}},
+    {name:"Ceramic Rok",      type:"T1 · Rokker",     dmg:{Soft:200,  Medium:200,  Hard:400,  Solid:0,    Reinforced:400,  None:200}},
+    {name:"Obsidian Rok",     type:"T2 · Rokker",     dmg:{Soft:250,  Medium:250,  Hard:500,  Solid:0,    Reinforced:500,  None:250}},
+    {name:"Iron Rok",         type:"T3 · Rokker",     dmg:{Soft:312.5,Medium:312.5,Hard:625,  Solid:0,    Reinforced:625,  None:312.5}},
+    {name:"Charged Rok",      type:"T4 · Rokker",     dmg:{Soft:1250, Medium:1250, Hard:1250, Solid:1250, Reinforced:1250, None:1250}},
+  ],
+};
+
+/* ═══════════════════════════════════════════
+   POPULATE WALKER SELECT
+═══════════════════════════════════════════ */
+const TIER_GROUPS = [
+  {label:"Nível 1  — Starter",   filter:w=>w.nivel===1},
+  {label:"Nível 15 — T2",        filter:w=>w.nivel===15},
+  {label:"Nível 30 — T3",        filter:w=>w.nivel===30},
+  {label:"Nível 35 — T3",        filter:w=>w.nivel===35},
+  {label:"Nível 45 — T4",        filter:w=>w.nivel===45},
+  {label:"Nível 50 — T4",        filter:w=>w.nivel===50},
+  {label:"Nível 60 — T5",        filter:w=>w.nivel===60},
+];
+// Remove duplicate Cobra (we have it at 30 and 50 — keep only 50)
+const UNIQUE_WALKERS = WALKERS.filter((w,i,arr)=>{
+  if(w.name==="Cobra Walker" && w.nivel===30) return false;
+  return true;
+});
+const walkerSel = document.getElementById("sel-walker");
+TIER_GROUPS.forEach(tg=>{
+  const ws = UNIQUE_WALKERS.filter(tg.filter);
+  if(!ws.length) return;
+  const grp = document.createElement("optgroup");
+  grp.label = tg.label;
+  ws.forEach(w=>{
+    const o = document.createElement("option");
+    o.value = UNIQUE_WALKERS.indexOf(w);
+    o.textContent = `${w.name}  (HP ${w.hp.toLocaleString()} · ${w.armor})`;
+    grp.appendChild(o);
+  });
+  walkerSel.appendChild(grp);
+});
+
+function onWalkerChange(){
+  const wi = walkerSel.value;
+  const partSel = document.getElementById("sel-part");
+  partSel.innerHTML = '<option value="">— Peça —</option>';
+  partSel.disabled = (wi==="");
+  document.getElementById("part-info").classList.remove("show");
+  document.getElementById("count-row").style.display="none";
+  if(wi==="") return;
+  const w = UNIQUE_WALKERS[+wi];
+  const bodyOpt = document.createElement("option");
+  bodyOpt.value = "body";
+  bodyOpt.textContent = `[CORPO] ${w.name}  —  HP ${w.hp.toLocaleString()} · ${w.armor}`;
+  partSel.appendChild(bodyOpt);
+  if(w.parts.length){
+    const grp = document.createElement("optgroup");
+    grp.label = "── Peças instaláveis ──";
+    w.parts.forEach((p,i)=>{
+      const o = document.createElement("option");
+      o.value = i;
+      o.textContent = `${p.name}  —  HP ${p.hp.toLocaleString()} · ${p.armor}`;
+      grp.appendChild(o);
+    });
+    partSel.appendChild(grp);
+  }
+  buildChips(document.querySelector(".ammo-search").value);
+}
+
+function onPartChange(){
+  const wi = walkerSel.value;
+  const pv = document.getElementById("sel-part").value;
+  if(wi===""||pv===""){
+    document.getElementById("part-info").classList.remove("show");
+    document.getElementById("count-row").style.display="none";
+    return;
+  }
+  const w = UNIQUE_WALKERS[+wi];
+  const part = pv==="body" ? {name:w.name, hp:w.hp, armor:w.armor} : w.parts[+pv];
+  const armor = part.armor||"None";
+  const c = AC[armor]||"#888";
+  document.getElementById("pi-hp").textContent = part.hp.toLocaleString();
+  const tag = document.getElementById("pi-armor-tag");
+  tag.textContent = armor;
+  tag.style.color = c; tag.style.borderColor = c+"55"; tag.style.background = c+"18";
+  tag.className = "armor-tag";
+  document.getElementById("pi-count-disp").textContent = document.getElementById("part-count").value+"×";
+  document.getElementById("part-info").classList.add("show");
+  document.getElementById("count-row").style.display="flex";
+  buildChips(document.querySelector(".ammo-search").value);
+}
+
+function onAccChange(v){
+  document.getElementById("acc-pct").textContent = Math.round(v)+"%";
+  document.getElementById("acc-val").textContent = (v/100).toFixed(2)+"×";
+}
+
+/* ═══════════════════════════════════════════
+   AMMO CHIPS
+═══════════════════════════════════════════ */
+let selectedAmmo = new Set();
+
+function getSelectedPart(){
+  const wi = walkerSel.value;
+  const pv = document.getElementById("sel-part").value;
+  if(wi===""||pv==="") return null;
+  const w = UNIQUE_WALKERS[+wi];
+  return pv==="body" ? {hp:w.hp,armor:w.armor||"None"} : w.parts[+pv];
+}
+
+function buildChips(filter=""){
+  const f = filter.toLowerCase();
+  const part = getSelectedPart();
+  const container = document.getElementById("ammo-cats");
+  container.innerHTML = "";
+  for(const [cat, ammos] of Object.entries(AMMO_CATS)){
+    const visible = ammos.filter(a=>a.name.toLowerCase().includes(f));
+    if(!visible.length) continue;
+    const div = document.createElement("div");
+    div.innerHTML = `<div class="acat-title">${cat}</div><div class="ammo-chips"></div>`;
+    container.appendChild(div);
+    const row = div.querySelector(".ammo-chips");
+    visible.forEach(ammo=>{
+      const chip = document.createElement("div");
+      chip.className = "chip"+(selectedAmmo.has(ammo.name)?" selected":"");
+      let hint = "";
+      if(part){
+        const armor = part.armor||"None";
+        const d = ammo.dmg[armor]||0;
+        const c = d>0 ? (AC[armor]||"#888") : "#555";
+        hint = `<span class="dmg-hint" style="color:${c}">${d>0?d+" dmg":"✗"}</span>`;
+      }
+      chip.innerHTML = `<span class="ck">${selectedAmmo.has(ammo.name)?"✓":""}</span><span>${ammo.name}</span>${hint}`;
+      chip.onclick=()=>{
+        if(selectedAmmo.has(ammo.name)){
+          selectedAmmo.delete(ammo.name);
+          chip.classList.remove("selected"); chip.querySelector(".ck").textContent="";
+        } else {
+          selectedAmmo.add(ammo.name);
+          chip.classList.add("selected"); chip.querySelector(".ck").textContent="✓";
+        }
+      };
+      row.appendChild(chip);
+    });
+  }
+}
+buildChips();
+function selectAll(){ for(const a of Object.values(AMMO_CATS)) a.forEach(x=>selectedAmmo.add(x.name)); buildChips(document.querySelector(".ammo-search").value); }
+function clearAll(){ selectedAmmo.clear(); buildChips(document.querySelector(".ammo-search").value); }
+
+/* ═══════════════════════════════════════════
+   CALCULATE
+═══════════════════════════════════════════ */
+function calculate(){
+  const wi    = walkerSel.value;
+  const pv    = document.getElementById("sel-part").value;
+  const acc   = parseInt(document.getElementById("acc-slider").value)/100;
+  const count = parseInt(document.getElementById("part-count").value)||1;
+  const body  = document.getElementById("results-body");
+  document.getElementById("results").style.display="block";
+  if(wi===""||pv===""){body.innerHTML=`<div class="empty"><div class="ei">⚠</div><p>Selecione walker e peça</p></div>`;return;}
+  if(!selectedAmmo.size){body.innerHTML=`<div class="empty"><div class="ei">⚠</div><p>Selecione ao menos uma munição</p></div>`;return;}
+  const w    = UNIQUE_WALKERS[+wi];
+  const part = pv==="body" ? {name:w.name+" (Corpo)",hp:w.hp,armor:w.armor} : w.parts[+pv];
+  const armor = part.armor||"None";
+  const hp    = part.hp;
+  const armorC = AC[armor]||"#888";
+  const rows = [];
+  for(const [,ammos] of Object.entries(AMMO_CATS)){
+    for(const ammo of ammos){
+      if(!selectedAmmo.has(ammo.name)) continue;
+      const d = ammo.dmg[armor]||0;
+      if(!d){rows.push({ammo,d:0,hits:null,total:null});continue;}
+      const hits  = Math.ceil(hp/d);
+      const total = Math.ceil(hits/acc)*count;
+      rows.push({ammo,d,hits,total});
+    }
+  }
+  const usable   = rows.filter(r=>r.total!==null).sort((a,b)=>a.total-b.total);
+  const unusable = rows.filter(r=>r.total===null);
+  const sorted   = [...usable,...unusable];
+  const minT = usable.length ? usable[0].total : 1;
+  const pctL = Math.round(acc*100)+"%";
+  let html = `
+  <div class="res-header">
+    <div>
+      <div class="res-title-big">${w.name} · ${part.name}</div>
+      <div class="res-sub">HP: ${hp.toLocaleString()} · Armadura: <span style="color:${armorC}">${armor}</span> · ${count}× peça · Acurácia: ${pctL}</div>
+    </div>
+  </div>
+  <div class="res-table-wrap">
+  <table class="res">
+    <thead><tr>
+      <th>Munição</th>
+      <th class="r">Dano / tiro</th>
+      <th class="r">Acertos mín.</th>
+      <th class="r">Munição necessária</th>
+      <th>Eficiência</th>
+    </tr></thead><tbody>`;
+  sorted.forEach((r,idx)=>{
+    if(!r.total){
+      html+=`<tr class="zero-row"><td><div class="ammo-cell">${r.ammo.name}</div><div class="ammo-type">${r.ammo.type}</div></td><td colspan="4"><span class="no-dmg-note">✗ Não causa dano em armadura ${armor}</span></td></tr>`;
+      return;
+    }
+    const barPct = usable.length>1 ? Math.max(8,Math.round((minT/r.total)*100)) : 100;
+    const rank   = idx===0?"best":idx<Math.ceil(usable.length*0.4)?"mid":"worst";
+    const barC   = rank==="best"?"var(--green)":rank==="mid"?"var(--gold)":"var(--red)";
+    html+=`<tr>
+      <td><div class="ammo-cell">${r.ammo.name}${idx===0?" 🏆":""}</div><div class="ammo-type">${r.ammo.type}</div></td>
+      <td class="dmg-cell">${r.d.toLocaleString()}</td>
+      <td class="hits-cell">${r.hits.toLocaleString()}</td>
+      <td class="need-cell ${rank}">${r.total.toLocaleString()}</td>
+      <td class="bar-cell"><div class="bar-bg"><div class="bar-fill" style="width:${barPct}%;background:${barC}"></div></div></td>
+    </tr>`;
+  });
+  html+=`</tbody></table></div>`;
+  const notes=[];
+  if(count>1) notes.push(`Walker tem <b>${count}×</b> peças "${part.name}" — total já multiplicado.`);
+  if(acc<1)   notes.push(`Acurácia de <b>${pctL}</b> — acertos por disparo chances de errar. Valores arredondados.`);
+  if(armor==="Reinforced") notes.push(`⚠ Armadura <b>Reinforced</b> — apenas munições com penetração causam dano.`);
+  if(armor==="None") notes.push(`ℹ Peça sem armadura — dano base completo aplicado.`);
+  if(notes.length) html+=`<div class="tip-note">${notes.join("<br>")}</div>`;
+  body.innerHTML=html;
+  document.getElementById("results").scrollIntoView({behavior:"smooth",block:"start"});
+}
+</script>
+</body>
+</html>

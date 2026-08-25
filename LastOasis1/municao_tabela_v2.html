@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Last Oasis — Munições S6</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #080b0e;
+  --bg2: #0d1117;
+  --bg3: #111820;
+  --border: #1e2d3d;
+  --gold: #c9a84c;
+  --gold2: #e8c56a;
+  --text: #b8ccd8;
+  --muted: #4a6070;
+  --soft: #e05252;
+  --Medium: #4a9fd4;
+  --Hard: #5aad6b;
+  --Solid: #d4914a;
+  --reinforced: #a06fcf;
+  --dmg-high: #ff5252;
+  --dmg-mid: #ffb347;
+  --dmg-low: #7cc87c;
+  --dmg-vlow: #4a7a8a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;min-height:100vh;padding:0}
+
+/* scan line overlay */
+body::before{
+  content:'';position:fixed;top:0;left:0;width:100%;height:100%;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.06) 2px,rgba(0,0,0,.06) 4px);
+  pointer-events:none;z-index:0;
+}
+
+.page{position:relative;z-index:1;max-width:1600px;margin:0 auto;padding:24px 20px}
+
+/* ── HEADER ── */
+.header{
+  display:flex;align-items:flex-start;gap:20px;
+  border-bottom:1px Solid var(--border);padding-bottom:20px;margin-bottom:20px;
+  position:relative;
+}
+.header::before{
+  content:'';position:absolute;bottom:-1px;left:0;width:120px;height:2px;background:var(--gold);
+}
+.title-block{}
+.eyebrow{
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;letter-spacing:4px;color:var(--muted);text-transform:uppercase;
+  margin-bottom:6px;
+}
+h1{
+  font-size:36px;font-weight:700;letter-spacing:3px;text-transform:uppercase;
+  color:#fff;line-height:1;
+}
+h1 span{color:var(--gold)}
+.subtitle{
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;color:var(--muted);margin-top:6px;letter-spacing:1px;
+}
+.status-badge{
+  margin-left:auto;
+  font-family:'Share Tech Mono',monospace;font-size:10px;
+  border:1px Solid var(--border);padding:4px 10px;border-radius:2px;
+  color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap;
+  align-self:flex-start;margin-top:6px;
+}
+.status-dot{width:6px;height:6px;border-radius:50%;background:#3aff8a;box-shadow:0 0 6px #3aff8a}
+.status-dot.loading{background:var(--gold);box-shadow:0 0 6px var(--gold);animation:pulse 1s infinite}
+.status-dot.err{background:var(--dmg-high)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ── LEGEND ── */
+.legend{
+  background:var(--bg2);border:1px Solid var(--border);
+  padding:12px 16px;margin-bottom:14px;border-radius:2px;
+  display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;
+  font-family:'Share Tech Mono',monospace;font-size:11px;
+}
+.legend-label{color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-right:4px}
+.armor-badge{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 8px;
+  border-radius:2px;font-size:11px;letter-spacing:1px;
+}
+
+/* ── CONTROLS ── */
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;align-items:center}
+.search-wrap{position:relative}
+.search-wrap::before{
+  content:'⌕';position:absolute;left:10px;top:50%;transform:translateY(-50%);
+  color:var(--muted);font-size:16px;pointer-events:none;
+}
+#search{
+  background:var(--bg2);border:1px Solid var(--border);border-radius:2px;
+  padding:7px 12px 7px 30px;color:var(--text);font-size:14px;
+  font-family:'Rajdhani',sans-serif;outline:none;width:220px;
+  transition:border-color .15s;
+}
+#search:focus{border-color:var(--gold)}
+.cat-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tab{
+  background:transparent;color:var(--muted);border:1px Solid var(--border);
+  border-radius:2px;padding:5px 14px;cursor:pointer;
+  font-size:12px;font-family:'Rajdhani',sans-serif;font-weight:600;
+  text-transform:uppercase;letter-spacing:1px;transition:all .15s;
+}
+.tab:hover{color:var(--text);border-color:var(--muted)}
+.tab.active{background:var(--gold);color:#000;border-color:var(--gold)}
+
+/* ── CATEGORY BLOCK ── */
+.cat-block{margin-bottom:36px}
+.cat-header{
+  display:flex;align-items:center;gap:10px;margin-bottom:10px;
+  padding-left:14px;border-left:3px Solid var(--gold);
+}
+.cat-title{
+  font-size:13px;font-weight:700;letter-spacing:3px;
+  text-transform:uppercase;color:var(--gold);
+  font-family:'Share Tech Mono',monospace;
+}
+.cat-count{font-size:11px;color:var(--muted);font-family:'Share Tech Mono',monospace}
+.tbl-wrap{overflow-x:auto;border:1px Solid var(--border);border-radius:2px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead tr{background:var(--bg3);border-bottom:2px Solid var(--gold)}
+th{
+  padding:9px 12px;
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);
+  white-space:nowrap;text-align:left;
+}
+th.c{text-align:center}
+th.armor-th{text-align:center;font-weight:700}
+tbody tr{border-bottom:1px Solid var(--border);transition:background .1s}
+tbody tr:nth-child(odd){background:var(--bg2)}
+tbody tr:nth-child(even){background:var(--bg)}
+tbody tr:hover{background:#151f2a}
+td{padding:6px 12px;vertical-align:middle}
+.name-td{
+  color:#dce8f0;font-weight:700;font-size:14px;
+  min-width:180px;white-space:nowrap;
+}
+.name-td small{
+  display:block;font-size:10px;color:var(--muted);
+  font-family:'Share Tech Mono',monospace;font-weight:400;margin-top:1px;
+}
+.out-td{text-align:center;color:var(--gold);font-weight:700;font-size:14px;width:50px}
+.station-td{text-align:center;width:140px}
+.station-tag{
+  font-size:11px;font-family:'Share Tech Mono',monospace;
+  letter-spacing:.5px;border-radius:2px;padding:2px 8px;
+  display:inline-block;
+}
+.dmg-td{
+  text-align:center;font-weight:700;width:70px;
+  font-family:'Share Tech Mono',monospace;font-size:13px;
+}
+.ing-td{min-width:200px}
+.ing-list{display:flex;flex-wrap:wrap;gap:3px}
+.ing-chip{
+  display:inline-flex;align-items:center;gap:4px;
+  background:#0d1a10;border:1px Solid #1e3a22;
+  border-radius:2px;padding:2px 7px;font-size:11px;color:#7cad84;
+  white-space:nowrap;
+}
+.ing-chip b{color:var(--gold2);font-size:12px}
+.no-data{color:var(--muted);text-align:center}
+
+/* damage cell colors */
+.d-none{color:var(--muted)}
+.d-ss{color:#ffca44;font-size:11px}/* scattershot % */
+
+/* ── LOADING / ERROR ── */
+.loading-state{text-align:center;padding:60px 20px;color:var(--muted)}
+.loading-state p{font-family:'Share Tech Mono',monospace;font-size:13px;margin-top:10px;letter-spacing:1px}
+.err-box{
+  background:#170a0a;border:1px Solid #5a1a1a;border-radius:2px;
+  padding:20px;color:var(--dmg-high);font-family:'Share Tech Mono',monospace;font-size:12px;
+  margin-bottom:20px;
+}
+.err-box b{color:#ff7070}
+.paste-area{
+  width:100%;height:70px;background:var(--bg2);border:1px Solid var(--border);
+  border-radius:2px;padding:8px;color:var(--text);font-family:'Share Tech Mono',monospace;
+  font-size:11px;margin-top:8px;resize:vertical;outline:none;
+}
+.load-btn{
+  margin-top:8px;background:transparent;border:1px Solid var(--gold);
+  color:var(--gold);padding:6px 16px;cursor:pointer;font-family:'Rajdhani',sans-serif;
+  font-weight:600;font-size:13px;letter-spacing:1px;text-transform:uppercase;
+  transition:all .15s;
+}
+.load-btn:hover{background:var(--gold);color:#000}
+
+/* ── FOOTER ── */
+footer{
+  text-align:center;color:var(--muted);
+  font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;
+  margin-top:30px;padding:16px 0;border-top:1px Solid var(--border);
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- HEADER -->
+<div class="header">
+  <div class="title-block">
+    <div class="eyebrow">// Season 6 · Combat Data</div>
+    <h1>Last Oasis — <span>Munições</span></h1>
+    <div class="subtitle">DANO FLAT POR TIPO DE ARMADURA · fonte: craftpedia.info / github.com/dm94/stiletto-web</div>
+  </div>
+  <div class="status-badge" id="status-badge">
+    <span class="status-dot loading" id="status-dot"></span>
+    <span id="status-text">CARREGANDO...</span>
+  </div>
+</div>
+
+<!-- LEGEND -->
+<div class="legend">
+  <span class="legend-label">Armaduras</span>
+  <span class="armor-badge" style="background:#2a1010;border:1px Solid #5a2020;color:var(--soft)">● Soft</span>
+  <span class="armor-badge" style="background:#0e1e2e;border:1px Solid #1e4060;color:var(--Medium)">● Medium</span>
+  <span class="armor-badge" style="background:#0e1e12;border:1px Solid #1e4425;color:var(--Hard)">● Hard</span>
+  <span class="armor-badge" style="background:#20180e;border:1px Solid #443218;color:var(--Solid)">● Solid</span>
+  <span class="armor-badge" style="background:#1a1030;border:1px Solid #3a2060;color:var(--reinforced)">● Reinforced</span>
+  <span style="width:1px;background:var(--border);height:16px;margin:0 4px"></span>
+  <span class="armor-badge" style="background:transparent;color:var(--muted);font-family:'Share Tech Mono',monospace;font-size:10px">Dano Flat = Base × Efetividade%</span>
+</div>
+
+<!-- CONTROLS -->
+<div class="controls">
+  <div class="search-wrap">
+    <input id="search" placeholder="Buscar munição..." oninput="render()"/>
+  </div>
+  <div class="cat-tabs" id="cat-tabs"></div>
+</div>
+
+<!-- CONTENT -->
+<div id="content">
+  <div class="loading-state">
+    <svg width="40" height="40" viewBox="0 0 40 40" fill="none" style="animation:spin 1.2s linear infinite;display:block;margin:0 auto">
+      <circle cx="20" cy="20" r="16" stroke="#1e2d3d" stroke-width="3"/>
+      <path d="M20 4a16 16 0 0 1 16 16" stroke="#c9a84c" stroke-width="3" stroke-linecap="round"/>
+      <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+    </svg>
+    <p>BUSCANDO DADOS DO GITHUB...</p>
+  </div>
+</div>
+
+<footer>LAST OASIS S6 · DANO FLAT · github.com/dm94/stiletto-web · craftpedia.info</footer>
+</div>
+
+<script>
+/* ═══════════════════════════════════════
+   ARMOR & CATEGORY CONFIG
+═══════════════════════════════════════ */
+const ARMORS = [
+  { key: "Soft",       label: "Soft",       color: "var(--soft)" },
+  { key: "Medium",     label: "Medium",     color: "var(--Medium)" },
+  { key: "Hard",       label: "Hard",       color: "var(--Hard)" },
+  { key: "Solid",      label: "Solid",      color: "var(--Solid)" },
+  { key: "Reinforced", label: "Reinforced", color: "var(--reinforced)" },
+];
+
+const CATEGORIES = {
+  "Ballista Bolts":    ["Flint Bolt","Bone Bolt","Chitin Shard Bolt","Ceramic-Tipped Bolt","Iron-Tipped Bolt","Nibiran-tipped Bolt","Fire Bolt","Hellfire Bolt","Hardened Hellfire Bolt","Explosive Bolt","Bombolt"],
+  "Harpoons":          ["Flint Harpoon","Bone Harpoon","Ceramic-Tipped Harpoon","Iron-Tipped Harpoon","Nibirian Harpoon"],
+  "Scattershot":       ["Scattershot Ammo","Bone Scattershot Ammo","Ceramic Scattershot Ammo","Hullbreaker Scattershot"],
+  "Darts":             ["Bone Dart","Ceramic Dart","Chitin Dart","Fire Dart","Iron Dart","Nibirian Dart","Explosive Dart","Floating Mine"],
+  "Roks / Boulders":   ["Small Boulder","Catapult Boulder","Charged Boulder","Explosive Boulder","Throwstone","Ceramic Rok","Obsidian Rok","Iron Rok","Charged Rok"],
+  "Bombas":            ["Chalk Bomb","Fire Bomb","Aloe Goo Bomb","Insect Bomb","Green Death Bomb","Cluster Bomb","Sulfur Bomb","Floating Mine"],
+  "Net":               ["Net"],
+};
+
+/* ═══════════════════════════════════════
+   HARDCODED FALLBACK DATA (Craftpedia)
+   damage: base HP, dmg: { Soft:%, Medium:%, ... } (0-100 scale)
+   flat = damage * (dmg[armor]/100)
+═══════════════════════════════════════ */
+const FALLBACK = [
+  // ── Ballista Bolts — dados dos JSONs oficiais ──
+  // Bolts não têm effectivenessVsSoak/eReduce → dano 100% em todos os tipos de armadura
+  { name:"Flint Bolt", output:3, station:"Hardworking", damage:85,
+    dmg:{Soft:17,Medium:85,Hard:8.5,Solid:0},
+    type:"T1",
+    ingredients:[{n:"Hard Shaft",c:3},{n:"Stone",c:9}] },
+
+  { name:"Bone Bolt", output:3, station:"Hardworking", damage:105,
+    dmg:{Soft:21,Medium:105,Hard:10.5,Solid:0},
+    type:"T2",
+    ingredients:[{n:"Hard Shaft",c:5},{n:"Bone Splinter",c:5},{n:"Fiber",c:12}] },
+
+  { name:"Ceramic-Tipped Bolt", output:5, station:"Adv. Hardworking", damage:130,
+    dmg:{Soft:26,Medium:130,Hard:13,Solid:0},
+    type:"T3",
+    ingredients:[{n:"Hard Shaft",c:5},{n:"Ceramic Shard",c:8},{n:"Fiber Weave",c:20}] },
+
+  { name:"Iron-Tipped Bolt", output:10, station:"Artificer", damage:165,
+    dmg:{Soft:33,Medium:165,Hard:16.5,Solid:0},
+    type:"T4",
+    ingredients:[{n:"Hard Shaft",c:8},{n:"Iron Ingot",c:1},{n:"LightHard",c:8}] },
+
+  { name:"Nibiran-tipped Bolt", output:10, station:"Artificer", damage:210,
+    dmg:{Soft:42,Medium:210,Hard:21,Solid:0},
+    type:"T5",
+    ingredients:[{n:"Hard Shaft",c:8},{n:"Nibiran Ingot",c:1},{n:"LightHard",c:8}] },
+
+  { name:"Fire Bolt", output:1, station:"Adv. Hardworking", damage:2500,
+    dmg:{Soft:2500,Medium:2500,Hard:2500,Solid:0,Reinforced:2500},
+    type:"Fire DoT",
+    ingredients:[{n:"Hard Shaft",c:5},{n:"Fiber Weave",c:12},{n:"Earth Wax",c:8},{n:"Phosphorus",c:60}] },
+
+  { name:"Hellfire Bolt", output:1, station:"Artificer", damage:3200,
+    dmg:{Soft:3200,Medium:3200,Hard:3200,Solid:0,Reinforced:3200},
+    type:"Fire DoT",
+    ingredients:[{n:"Fire Bolt",c:1},{n:"Tar",c:5},{n:"Lava Fuel",c:5}] },
+
+  { name:"Hardened Hellfire Bolt", output:1, station:"Artificer", damage:5000,
+    dmg:{Soft:5000,Medium:5000,Hard:5000,Solid:0,Reinforced:5000},
+    type:"Fire DoT",
+    ingredients:[{n:"Hellfire Bolt",c:1},{n:"Worm Oil",c:2},{n:"Tar",c:3}] },
+
+  { name:"Explosive Bolt", output:1, station:"Artificer", damage:25,
+    dmg:{Soft:25,Medium:25,Hard:0,Solid:0},
+    type:"Explosive AoE",
+    ingredients:[{n:"Hard Shaft",c:3},{n:"Lava",c:2},{n:"Phosphorus",c:1}] },
+
+  { name:"Bombolt", output:2, station:"Artificer", damage:500,
+    dmg:{Soft:500,Medium:425,Hard:150,Solid:0},
+    type:"Explosive",
+    ingredients:[{n:"Hard Shaft",c:10},{n:"Lava Fuel",c:3},{n:"Obsidian",c:1}] },
+
+  // ── Harpoons — dados dos JSONs oficiais ──
+  // Harpoons também sem effectivenessVsSoak/eReduce → 100% todos os tipos
+  { name:"Flint Harpoon", output:1, station:"Hardworking", damage:10,
+    dmg:{Soft:10,Medium:10,Hard:10,Solid:0},
+    type:"T1 · Gancho",
+    ingredients:[{n:"Flint Bolt",c:1},{n:"Hide",c:2},{n:"Rupu Vine",c:5}] },
+
+  { name:"Bone Harpoon", output:1, station:"Hardworking", damage:15,
+    dmg:{Soft:15,Medium:15,Hard:15,Solid:0},
+    type:"T2 · Gancho",
+    ingredients:[{n:"Bone Bolt",c:1},{n:"Hide",c:2},{n:"Rope",c:4}] },
+
+  { name:"Ceramic-Tipped Harpoon", output:1, station:"Artificer", damage:20,
+    dmg:{Soft:20,Medium:20,Hard:20,Solid:0},
+    type:"T3 · Gancho",
+    ingredients:[{n:"Ceramic Bolt",c:1},{n:"Hide",c:2},{n:"Rope",c:5}] },
+
+  { name:"Iron-Tipped Harpoon", output:1, station:"Artificer", damage:25,
+    dmg:{Soft:25,Medium:25,Hard:25,Solid:0},
+    type:"T4 · Gancho",
+    ingredients:[{n:"Iron-Tipped Bolt",c:1},{n:"Hide",c:2},{n:"Rope",c:10}] },
+
+  { name:"Nibirian Harpoon", output:1, station:"Artificer", damage:25,
+    dmg:{Soft:25,Medium:25,Hard:25,Solid:0},
+    type:"T5 · Gancho",
+    ingredients:[{n:"Nibiran-tipped Bolt",c:1},{n:"Rope",c:10}] },
+  // ── Scattershot — dados dos JSONs oficiais ──
+  // ── Scattershot — valores confirmados dos prints ──
+  { name:"Scattershot Ammo", output:8, station:"Hardworking", damage:120,
+    dmg:{Soft:150,Medium:18,Hard:2.4,Solid:0,Reinforced:36},
+    type:"T1 · Scattershot",
+    ingredients:[{n:"Bone Splinter",c:6},{n:"Fiber Weave",c:2}] },
+
+  { name:"Bone Scattershot Ammo", output:8, station:"Hardworking", damage:150,
+    dmg:{Soft:187.5,Medium:22.5,Hard:3,Solid:0,Reinforced:45},
+    type:"T2 · Scattershot",
+    ingredients:[{n:"Bone Splinter",c:8},{n:"Fiber Weave",c:3}] },
+
+  { name:"Ceramic Scattershot Ammo", output:8, station:"Artificer", damage:185,
+    dmg:{Soft:231.2,Medium:27.8,Hard:3.7,Solid:0,Reinforced:55.5},
+    type:"T3 · Scattershot",
+    ingredients:[{n:"Ceramic Shard",c:6},{n:"Fiber Weave",c:8}] },
+
+  { name:"Hullbreaker Scattershot", output:8, station:"Artificer", damage:240,
+    dmg:{Soft:300,Medium:36,Hard:4.8,Solid:0,Reinforced:72},
+    type:"T4 · Scattershot",
+    ingredients:[{n:"Iron Ore",c:5},{n:"Tar",c:8},{n:"Sulfur",c:12},{n:"Fiber Weave",c:8}] },
+
+  // ── Darts — dados dos JSONs oficiais ──
+  // Repeater / Stinger ammo; sem breakdown por armadura no JSON → Soft:100 padrão
+  { name:"Bone Dart", output:10, station:"Hardworking", damage:12.5,
+    dmg:{Soft:37.5,Medium:5,Hard:0,Solid:0},
+    type:"Repeater T2",
+    ingredients:[{n:"Hard Shaft",c:3},{n:"Bone Splinter",c:6},{n:"Fiber",c:12}] },
+
+  { name:"Ceramic Dart", output:10, station:"Artificer", damage:15.5,
+    dmg:{Soft:46.5,Medium:6.2,Hard:0,Solid:0},
+    type:"Repeater T3",
+    ingredients:[{n:"Hard Shaft",c:6},{n:"Fiber Weave",c:6},{n:"Ceramic Shard",c:5}] },
+
+  { name:"Chitin Dart", output:null, station:"—", damage:15.5,
+    dmg:{Soft:300,Medium:36,Hard:4.8,Solid:72},
+    type:"Repeater T3",
+    ingredients:[] },
+
+  { name:"Fire Dart", output:10, station:"Adv. Hardworking", damage:50,
+    dmg:{Soft:50,Medium:50,Hard:10,Solid:0,Reinforced:50},
+    type:"Fire DoT",
+    ingredients:[{n:"Hard Shaft",c:2},{n:"Fiber Weave",c:2},{n:"Earth Wax",c:2},{n:"Phosphorus",c:30}] },
+
+  { name:"Iron Dart", output:10, station:"Artificer", damage:19.5,
+    dmg:{Soft:58.5,Medium:7.8,Hard:0,Solid:0},
+    type:"Repeater T4",
+    ingredients:[{n:"Hard Shaft",c:3},{n:"Fiber Weave",c:2},{n:"Iron Ingot",c:1},{n:"LightHard",c:6}] },
+
+  { name:"Nibirian Dart", output:15, station:"Artificer", damage:24.5,
+    dmg:{Soft:73.5,Medium:9.8,Hard:0,Solid:0},
+    type:"Repeater T4",
+    ingredients:[{n:"Hard Shaft",c:1},{n:"Fiber Weave",c:2},{n:"Nibiran Ingot",c:1}] },
+
+  { name:"Explosive Dart", output:8, station:"Artificer", damage:10,
+    dmg:{Soft:10,Medium:10,Hard:0,Solid:0,Reinforced:0},
+    type:"Explosive AoE",
+    ingredients:[{n:"Hard Shaft",c:8},{n:"Lava",c:6},{n:"Phosphorus",c:3}] },
+
+  { name:"Floating Mine", output:1, station:"Artificer", damage:150,
+    dmg:{Soft:150,Medium:150,Hard:0,Solid:0,Reinforced:0},
+    type:"AoE · Mina",
+    ingredients:[{n:"Lava Fuel",c:3},{n:"Rope",c:10},{n:"Wood",c:5}] },
+
+  // ── Roks / Boulders — valores confirmados dos prints ──
+  { name:"Small Boulder", output:1, station:"Woodworking", damage:150,
+    dmg:{Soft:150,Medium:150,Hard:150,Solid:0,Reinforced:0},
+    type:"T1 · Slingshot",
+    ingredients:[{n:"Stone",c:10}] },
+
+  { name:"Catapult Boulder", output:1, station:"Artificer", damage:200,
+    dmg:{Soft:200,Medium:200,Hard:200,Solid:0,Reinforced:0},
+    type:"T2 · Catapulta",
+    ingredients:[{n:"Stone",c:50},{n:"Ceramic Shard",c:5}] },
+
+  { name:"Charged Boulder", output:1, station:"Hardworking", damage:250,
+    dmg:{Soft:250,Medium:250,Hard:250,Solid:500,Reinforced:250},
+    type:"T3 · Catapulta",
+    ingredients:[{n:"Meteor Core",c:3},{n:"Stone",c:25},{n:"Fiber Weave",c:5}] },
+
+  { name:"Explosive Boulder", output:1, station:"—", damage:0,
+    dmg:{},
+    type:"Catapulta (sem dados)",
+    ingredients:[] },
+
+  { name:"Throwstone", output:1, station:"—", damage:20,
+    dmg:{Soft:20,Medium:0,Hard:0,Solid:0,Reinforced:0},
+    type:"Arremesso",
+    ingredients:[] },
+
+  { name:"Ceramic Rok", output:1, station:"Adv. Hardworking", damage:400,
+    dmg:{Soft:200,Medium:200,Hard:400,Solid:0,Reinforced:400},
+    type:"T1 · Rokker",
+    ingredients:[{n:"Ceramic Shard",c:10},{n:"Fiber Weave",c:5}] },
+
+  { name:"Obsidian Rok", output:1, station:"Adv. Hardworking", damage:500,
+    dmg:{Soft:250,Medium:250,Hard:500,Solid:0,Reinforced:500},
+    type:"T2 · Rokker",
+    ingredients:[{n:"Obsidian",c:10},{n:"Fiber Weave",c:5}] },
+
+  { name:"Iron Rok", output:1, station:"Artificer", damage:625,
+    dmg:{Soft:312.5,Medium:312.5,Hard:625,Solid:0,Reinforced:625},
+    type:"T3 · Rokker",
+    ingredients:[{n:"Stone",c:100},{n:"Tar",c:8},{n:"Iron Ingot",c:1},{n:"Lightwood",c:12}] },
+
+  { name:"Charged Rok", output:1, station:"Adv. Hardworking", damage:1250,
+    dmg:{Soft:1250,Medium:1250,Hard:1250,Solid:1250,Reinforced:1250},
+    type:"T4 · Rokker",
+    ingredients:[{n:"Chitin Plate",c:65},{n:"Meteor Core",c:3},{n:"Earth Wax",c:22}] },
+
+  // ── Bombas — dados dos JSONs oficiais ──
+  // Chalk Bomb: damage 0, sem effectivenessVsSoak/eReduce → fumaça, zero dano
+  { name:"Chalk Bomb", output:1, station:"Camp Fire / Clay Pot", damage:0,
+    dmg:{},
+    type:"Fumaça (sem dano)",
+    ingredients:[{n:"Tar",c:1},{n:"Cotton",c:3},{n:"Rope",c:2}] },
+
+  // Fire Bomb: damage 10, penetration:1, sem effectivenessVsSoak/eReduce → 100% todos
+  { name:"Fire Bomb", output:1, station:"Clay Pot", damage:10,
+    dmg:{Soft:10,Medium:10,Hard:0,Solid:0},
+    type:"Fire AoE",
+    ingredients:[{n:"Lava",c:4},{n:"Cotton",c:3},{n:"Gelatinous Goo",c:1},{n:"Phosphorus",c:1}] },
+
+  // Aloe Goo Bomb: damage -5 (cura), eSoak:40, eReduce:90
+  // cura: Soft 100% / Medium 40% / Hard 90% / Solid 90%
+  { name:"Aloe Goo Bomb", output:1, station:"Camp Fire / Clay Pot", damage:0,
+    dmg:{Soft:0,Medium:0,Hard:0,Solid:0},
+    type:"Cura AoE",
+    ingredients:[{n:"Aloe Gel",c:6},{n:"Cotton",c:6},{n:"Rope",c:2}] },
+
+  // Insect Bomb: damage 20, sem effectivenessVsSoak/eReduce → 100% todos
+  { name:"Insect Bomb", output:1, station:"Clay Pot", damage:20,
+    dmg:{Soft:0,Medium:0,Hard:0,Solid:0},
+    type:"Insetos / Corta grapple",
+    ingredients:[{n:"Insects",c:6},{n:"Cotton",c:3},{n:"Beeswax",c:6},{n:"Rope",c:2}] },
+
+  // Green Death Bomb: damage 20, sem effectivenessVsSoak/eReduce → 100% todos
+  { name:"Green Death Bomb", output:1, station:"Clay Pot", damage:20,
+    dmg:{Soft:0,Medium:0,Hard:0,Solid:0},
+    type:"Poison AoE",
+    ingredients:[{n:"Cotton",c:1},{n:"Gelatinous Goo",c:3},{n:"Tallow",c:2},{n:"Mushroom Flesh",c:8}] },
+
+  // Cluster Bomb: damage 20, eSoak:95, eReduce:85 → Medium:95%, Hard/Solid:85%
+  { name:"Cluster Bomb", output:1, station:"Clay Pot", damage:20,
+    dmg:{Soft:0,Medium:0,Hard:0,Solid:0},
+    type:"Explosive AoE",
+    ingredients:[{n:"Obsidian",c:30},{n:"Earth Wax",c:10},{n:"Phosphorus",c:25},{n:"Lava Fuel",c:1},{n:"Tar",c:10}] },
+
+  // Sulfur Bomb: sem JSON carregado → manter dados anteriores
+  { name:"Sulfur Bomb", output:3, station:"Camp Fire", damage:20,
+    dmg:{},
+    type:"Corrosivo",
+    ingredients:[{n:"Sulfur",c:5},{n:"Clay",c:5}] },
+
+  { name:"Floating Mine", output:1, station:"Artificer", damage:150,
+    dmg:{Soft:150,Medium:150,Hard:0,Solid:0,Reinforced:0},
+    type:"AoE · Mina (ver Darts)",
+    ingredients:[{n:"Lava Fuel",c:3},{n:"Rope",c:10},{n:"Wood",c:5}] },
+
+  // ── Net ──
+  { name:"Net", output:1, station:"Hardworking", damage:null,
+    dmg:{},
+    type:"Utility",
+    ingredients:[{n:"Fiber Weave",c:5},{n:"Rope",c:3}] },
+];
+
+/* ═══════════════════════════════════════
+   STATE
+═══════════════════════════════════════ */
+let allItems = [];
+let activeCategory = "Todas";
+
+/* ═══════════════════════════════════════
+   BUILD CAT BUTTONS
+═══════════════════════════════════════ */
+const allCats = ["Todas", ...Object.keys(CATEGORIES)];
+const tabsEl = document.getElementById("cat-tabs");
+allCats.forEach(cat => {
+  const btn = document.createElement("button");
+  btn.className = "tab" + (cat === "Todas" ? " active" : "");
+  btn.textContent = cat;
+  btn.onclick = () => {
+    activeCategory = cat;
+    document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    render();
+  };
+  tabsEl.appendChild(btn);
+});
+
+/* ═══════════════════════════════════════
+   CATEGORY LOOKUP
+═══════════════════════════════════════ */
+function getCategory(name) {
+  for (const [cat, names] of Object.entries(CATEGORIES)) {
+    if (names.some(n => n.toLowerCase() === name.toLowerCase())) return cat;
+  }
+  return "Outras";
+}
+
+function getCatOrder(name) {
+  let ci = 0, ni = 0;
+  for (const [cat, names] of Object.entries(CATEGORIES)) {
+    const idx = names.findIndex(n => n.toLowerCase() === name.toLowerCase());
+    if (idx >= 0) { ni = idx; break; }
+    ci++;
+  }
+  return ci * 100 + ni;
+}
+
+/* ═══════════════════════════════════════
+   DAMAGE HELPERS
+═══════════════════════════════════════ */
+function calcFlat(item, armorKey) {
+  if (!item.dmg) return null;
+  const flat = item.dmg[armorKey];
+  if (flat === undefined || flat === null) return null;
+  return { flat };
+}
+
+function dmgBg(flat) {
+  if (flat === null) return "";
+  if (flat >= 1000) return "background:#3a000a;color:#ff5252";
+  if (flat >= 500)  return "background:#2e1200;color:#ff8c42";
+  if (flat >= 200)  return "background:#252000;color:#ffd54f";
+  if (flat >= 100)  return "background:#0e2010;color:#7ed4a0";
+  if (flat >= 20)   return "background:#0e1a20;color:#5a9eba";
+  return "background:transparent;color:var(--muted)";
+}
+
+/* ═══════════════════════════════════════
+   STATION STYLE
+═══════════════════════════════════════ */
+function stationStyle(s = "") {
+  const sl = s.toLowerCase();
+  if (sl.includes("artificer"))   return { bg:"#2a1500", border:"#804010", color:"#d47030", label: s.includes("/")?"Artificer":s.replace("Artificer Hardworking Station","Artificer") };
+  if (sl.includes("adv"))         return { bg:"#0d1a28", border:"#1a4a7a", color:"#4a90d4", label: "Adv. Hardworking" };
+  if (sl.includes("Hardworking")) return { bg:"#0e1e12", border:"#1e4425", color:"#5aad6b", label: "Hardworking" };
+  if (sl.includes("clay pot"))    return { bg:"#1a1030", border:"#3a1c60", color:"#a06fcf", label: "Clay Pot" };
+  if (sl.includes("camp"))        return { bg:"#1e1008", border:"#4a2c10", color:"#c47a30", label: s.includes("/")?"Camp/Clay":"Camp Fire" };
+  if (sl.includes("inventory"))   return { bg:"#141414", border:"#2a2a2a", color:"#666",    label: "Inventory" };
+  return { bg:"#141414", border:"#2a2a2a", color:"var(--muted)", label: s || "—" };
+}
+
+/* ═══════════════════════════════════════
+   PARSE GITHUB / items_min.json ITEM
+═══════════════════════════════════════ */
+function parseGithubItem(raw) {
+  const name = raw.name || raw.Name || "";
+  if (!name) return null;
+
+  // damage base
+  let damage = null;
+  if (typeof raw.damage === "number") damage = raw.damage;
+  else if (typeof raw.Damage === "number") damage = raw.Damage;
+
+  // armor percentages - handle various key formats
+  const dmg = {};
+  const armorSrc = raw.damageTypes || raw.DamageTypes || raw.armor || raw.armors || {};
+  const normalize = (v) => {
+    if (v === null || v === undefined) return null;
+    // if stored as 0-1 decimal, convert to 0-100
+    if (typeof v === "number") return v <= 1 ? Math.round(v * 100) : v;
+    return null;
+  };
+
+  ["Soft","soft","SOFT"].forEach(k => { if (armorSrc[k] != null) dmg.Soft = normalize(armorSrc[k]); });
+  ["Medium","Medium","Medium","Medium","medium"].forEach(k => { if (armorSrc[k] != null) dmg.Medium = normalize(armorSrc[k]); });
+  ["Hard","Hard","Hard","Hard","hard"].forEach(k => { if (armorSrc[k] != null) dmg.Hard = normalize(armorSrc[k]); });
+  ["Solid","Solid","Solid"].forEach(k => { if (armorSrc[k] != null) dmg.Solid = normalize(armorSrc[k]); });
+  ["Reinforced","reinforced","REINFORCED"].forEach(k => { if (armorSrc[k] != null) dmg.Reinforced = normalize(armorSrc[k]); });
+
+  // crafting
+  const craftSrc = raw.crafting || raw.Crafting || [];
+  const craft = Array.isArray(craftSrc) && craftSrc.length ? craftSrc[0] : (craftSrc || {});
+  const output = craft.output || craft.Output || 1;
+  const station = craft.station || craft.Station || "";
+  const ingsRaw = craft.ingredients || craft.Ingredients || [];
+  const ingredients = ingsRaw.map(i => ({
+    n: i.name || i.Name || i.item || "",
+    c: i.count || i.Count || i.quantity || i.amount || 1,
+  }));
+
+  return { name, damage, dmg, output, station, ingredients, type: raw.type || raw.damageType || "" };
+}
+
+/* ═══════════════════════════════════════
+   MERGE GITHUB DATA WITH FALLBACK
+═══════════════════════════════════════ */
+function mergeData(githubItems) {
+  const result = [...FALLBACK];
+  githubItems.forEach(gi => {
+    const idx = result.findIndex(f => f.name.toLowerCase() === gi.name.toLowerCase());
+    if (idx >= 0) {
+      // update with github data if it has more info
+      const fb = result[idx];
+      if (gi.damage !== null) fb.damage = gi.damage;
+      if (Object.keys(gi.dmg).length > 0) fb.dmg = { ...fb.dmg, ...gi.dmg };
+      if (gi.ingredients.length > 0) fb.ingredients = gi.ingredients;
+      if (gi.output > 1) fb.output = gi.output;
+      if (gi.station) fb.station = gi.station;
+    } else {
+      result.push(gi);
+    }
+  });
+  return result;
+}
+
+/* ═══════════════════════════════════════
+   RENDER
+═══════════════════════════════════════ */
+function render() {
+  const q = document.getElementById("search").value.toLowerCase();
+  const allKnownNames = Object.values(CATEGORIES).flat().map(n => n.toLowerCase());
+  const filtered = allItems.filter(item => {
+    if (!allKnownNames.includes(item.name.toLowerCase())) return false; // remove "Outras"
+    if (!item.name.toLowerCase().includes(q)) return false;
+    if (activeCategory === "Todas") return true;
+    return (CATEGORIES[activeCategory] || []).some(n => n.toLowerCase() === item.name.toLowerCase());
+  });
+
+  filtered.sort((a, b) => getCatOrder(a.name) - getCatOrder(b.name));
+
+  // group
+  const grouped = {};
+  filtered.forEach(item => {
+    const cat = getCategory(item.name);
+    if (!grouped[cat]) grouped[cat] = [];
+    grouped[cat].push(item);
+  });
+
+  if (!filtered.length) {
+    document.getElementById("content").innerHTML = `<div class="loading-state"><p>NENHUMA MUNIÇÃO ENCONTRADA</p></div>`;
+    return;
+  }
+
+  const catOrder = Object.keys(CATEGORIES);
+  const sortedGroups = Object.entries(grouped).sort(([a],[b]) => catOrder.indexOf(a) - catOrder.indexOf(b));
+
+  let html = "";
+  for (const [catName, items] of sortedGroups) {
+    html += `
+    <div class="cat-block">
+      <div class="cat-header">
+        <span class="cat-title">${catName}</span>
+        <span class="cat-count">${items.length} iten${items.length > 1 ? "s" : ""}</span>
+      </div>
+      <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th>Nome</th>
+          <th class="c">Out</th>
+          <th class="c">Estação</th>
+          <th class="c">Dano</th>
+          ${ARMORS.map(a => `<th class="armor-th c" style="color:${a.color}">${a.label}</th>`).join("")}
+          <th>Ingredientes</th>
+        </tr></thead>
+        <tbody>`;
+
+    for (const item of items) {
+      const st = stationStyle(item.station || "");
+      const dmgBase = item.damage;
+
+      html += `<tr>
+        <td class="name-td">${item.name}${item.type ? `<small>${item.type}</small>` : ""}</td>
+        <td class="out-td">×${item.output || 1}</td>
+        <td class="station-td">
+          <span class="station-tag" style="background:${st.bg};border:1px Solid ${st.border};color:${st.color}">
+            ${st.label}
+          </span>
+        </td>
+        <td class="dmg-td" style="${dmgBase !== null ? (dmgBase < 0 ? 'background:#0e1a10;color:#5aad6b' : dmgBg(dmgBase)) : ''}">
+          ${dmgBase === null ? '<span class="d-none">—</span>' : dmgBase === 0 ? '<span style="color:var(--muted)">0</span>' : dmgBase < 0 ? `<span style="color:#5aad6b">${dmgBase} ♥</span>` : dmgBase}
+        </td>`;
+
+      for (const armor of ARMORS) {
+        const v = calcFlat(item, armor.key);
+        if (v === null) {
+          html += `<td class="dmg-td no-data">—</td>`;
+        } else if (v.pct !== undefined && v.flat === undefined) {
+          // scattershot style: no base damage, show % only
+          html += `<td class="dmg-td"><span class="d-ss" style="color:${v.pct>=100?'#ffd54f':'#5a9eba'}">${v.pct}%</span></td>`;
+        } else {
+          html += `<td class="dmg-td" style="${dmgBg(v.flat)}">${v.flat}</td>`;
+        }
+      }
+
+      const ings = item.ingredients || [];
+      html += `<td class="ing-td"><div class="ing-list">`;
+      if (ings.length) {
+        ings.forEach(ing => {
+          html += `<span class="ing-chip"><b>${ing.c}</b>${ing.n}</span>`;
+        });
+      } else {
+        html += `<span class="d-none">—</span>`;
+      }
+      html += `</div></td></tr>`;
+    }
+
+    html += `</tbody></table></div></div>`;
+  }
+
+  document.getElementById("content").innerHTML = html;
+}
+
+/* ═══════════════════════════════════════
+   LOAD DATA
+═══════════════════════════════════════ */
+function setStatus(text, state = "ok") {
+  const dot = document.getElementById("status-dot");
+  const txt = document.getElementById("status-text");
+  txt.textContent = text;
+  dot.className = "status-dot" + (state === "loading" ? " loading" : state === "err" ? " err" : "");
+}
+
+function loadFallback() {
+  allItems = FALLBACK;
+  setStatus(`DADOS LOCAIS · ${FALLBACK.length} ITENS`);
+  render();
+}
+
+function loadManual() {
+  try {
+    const raw = document.getElementById("paste-json").value.trim();
+    const data = JSON.parse(raw);
+    const arr = Array.isArray(data) ? data : Object.values(data);
+    const ammo = arr.filter(i => (i.category === "Ammo" || i.Category === "Ammo") && i.name).map(parseGithubItem).filter(Boolean);
+    if (!ammo.length) throw new Error("Nenhum item de munição encontrado.");
+    allItems = mergeData(ammo);
+    setStatus(`GITHUB · ${allItems.length} ITENS`);
+    render();
+  } catch (e) {
+    alert("Erro ao parsear: " + e.message);
+  }
+}
+
+async function loadData() {
+  setStatus("CONECTANDO...", "loading");
+
+  const URLS = [
+    "https://cdn.jsdelivr.net/gh/dm94/stiletto-web@master/public/json/items_min.json",
+    "https://raw.githubusercontent.com/dm94/stiletto-web/master/public/json/items_min.json",
+    "https://raw.githubusercontent.com/dm94/stiletto-web/master/public/json/items/Ammo.json",
+  ];
+
+  for (const url of URLS) {
+    try {
+      setStatus(`BUSCANDO ${url.split("/").pop()}...`, "loading");
+      const r = await fetch(url, { cache: "no-cache" });
+      if (!r.ok) continue;
+
+      const data = await r.json();
+      let arr = Array.isArray(data) ? data : (data.items || Object.values(data));
+      let ammo = arr.filter(i =>
+        (i.category === "Ammo" || i.Category === "Ammo" || i.type === "Ammo") && (i.name || i.Name)
+      );
+
+      // fallback: if no category filter works, try name matching
+      if (!ammo.length) {
+        const allAmmoNames = Object.values(CATEGORIES).flat().map(n => n.toLowerCase());
+        ammo = arr.filter(i => allAmmoNames.includes((i.name||"").toLowerCase()));
+      }
+
+      if (ammo.length) {
+        const parsed = ammo.map(parseGithubItem).filter(Boolean);
+        allItems = mergeData(parsed);
+        setStatus(`GITHUB · ${allItems.length} ITENS`, "ok");
+        render();
+        return;
+      }
+    } catch (e) { /* try next */ }
+  }
+
+  // All failed - use fallback + show paste option
+  setStatus("FALLBACK · DADOS LOCAIS", "err");
+  allItems = FALLBACK;
+  render();
+
+  // append paste option below table
+  const notice = document.createElement("div");
+  notice.className = "err-box";
+  notice.style.marginTop = "20px";
+  notice.innerHTML = `
+    <b>// Não foi possível carregar do GitHub automaticamente (CORS)</b><br><br>
+    Para usar dados atualizados do GitHub:<br>
+    1. Abra: <span style="color:#c9a84c">https://cdn.jsdelivr.net/gh/dm94/stiletto-web@master/public/json/items_min.json</span><br>
+    2. Cole o conteúdo JSON aqui:<br>
+    <textarea class="paste-area" id="paste-json" placeholder='{"items": [...]}  ou cole o array JSON diretamente...'></textarea>
+    <button class="load-btn" onclick="loadManual()">CARREGAR JSON</button>
+  `;
+  document.getElementById("content").appendChild(notice);
+}
+
+loadData();
+</script>
+</body>
+</html>
